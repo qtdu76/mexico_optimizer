@@ -1,0 +1,17 @@
+
+
+left to do
+
+- rules
+- run simulation
+- store game history
+- neural network model
+- In order:
+1. Finish the Mexico rules.
+2. Implement simulate_game().
+3. Implement RandomModel.
+4. Run 100,000 random games and investigate the results.
+5. Introduce GameHistory and record decisions.
+6. Build our first neural network.
+7. Implement online, batched self-play training.
+8. Evaluate against random players and previous model versions.
