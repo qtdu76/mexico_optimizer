@@ -41,7 +41,11 @@ def compute_possible_actions(state: GameState) -> list[Action]:
     return actions
 
 
-def apply_action(state: GameState, action: Action) -> GameState:
+def apply_action(
+    state: GameState,
+    action: Action,
+    reshuffles: list[list[Card]] | None = None,
+) -> GameState:
     if action not in compute_possible_actions(state):
         raise ValueError("Action unavailable for this turn")
 
@@ -73,11 +77,12 @@ def apply_action(state: GameState, action: Action) -> GameState:
         if not state.deck:
             state.deck = state.discard_pile[:-1]
             state.discard_pile = [state.top_card]
-            shuffle(state.deck)
+            if not state.deck:
+                break
 
-        # All remaining cards may already be in the players' hands.
-        if not state.deck:
-            break
+            shuffle(state.deck)
+            if reshuffles is not None:
+                reshuffles.append(state.deck.copy())
 
         recipient.hand.append(state.deck.pop())
 

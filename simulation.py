@@ -2,9 +2,10 @@ from random import choice, shuffle
 
 from actions import apply_action, check_winner, compute_possible_actions
 from actions import score_hand
+from history import Decision, GameHistory, RoundHistory, RoundResult
 from models import Model, RandomModel
 from players import Player
-from state import GameState, create_deck
+from state import Card, GameState, create_deck
 
 STARTING_HAND_SIZE = 7
 SCORE_LIMIT = 100
@@ -39,38 +40,77 @@ def deal_round(state: GameState, starting_hand_size: int) -> None:
     state.discard_pile = [state.deck.pop()]
 
 
-def simulate_round(state: GameState) -> int:
+def simulate_round(state: GameState, record_history: bool = True) -> RoundResult:
+    if record_history:
+        first, second = state.players
+        initial_hands = (first.hand.copy(), second.hand.copy())
+        initial_deck = state.deck.copy()
+        initial_top_card = state.top_card
+        starting_player = state.current_player
+        starting_scores = (first.score, second.score)
+    decisions: list[Decision] = []
+    reshuffles: list[list[Card]] = []
+
     while True:
         player = state.active_player
         observation = state.get_observation()
 
         actions = compute_possible_actions(state)
         action = player.choose_action(observation, actions)
-        apply_action(state, action)
+        if record_history:
+            decision = Decision(state.current_player, observation, actions, action)
+            decisions.append(decision)
+        apply_action(state, action, reshuffles if record_history else None)
 
         winner = check_winner(state)
         if winner is not None:
-            return winner
+            break
+
+    loser = state.players[1 - winner]
+    points = score_hand(loser.hand)
+    if not record_history:
+        return RoundResult(winner, points)
+
+    return RoundHistory(
+        initial_hands=initial_hands,
+        initial_deck=initial_deck,
+        initial_top_card=initial_top_card,
+        starting_player=starting_player,
+        starting_scores=starting_scores,
+        decisions=decisions,
+        reshuffles=reshuffles,
+        winner=winner,
+        points=points,
+    )
 
 
-def simulate_game(state: GameState) -> int:
-    """Play until a player reaches 100 points. Return the winner's index."""
+def simulate_game(state: GameState, record_history: bool = True) -> GameHistory:
+    rounds: list[RoundHistory] = []
     starting_hand_size = len(state.players[0].hand)
 
     while True:
-        winner = simulate_round(state)
-        loser = state.players[1 - winner]
-        loser.score += score_hand(loser.hand)
+        result = simulate_round(state, record_history)
+        if isinstance(result, RoundHistory):
+            rounds.append(result)
+        loser = state.players[1 - result.winner]
+        loser.score += result.points
 
         if loser.score >= SCORE_LIMIT:
-            return winner
+            scores = (state.players[0].score, state.players[1].score)
+            return GameHistory(
+                rounds=rounds,
+                winner=result.winner,
+                scores=scores,
+                model_1=type(state.players[0].model).__name__,
+                model_2=type(state.players[1].model).__name__,
+            )
 
-        state.current_player = winner
+        state.current_player = result.winner
         deal_round(state, starting_hand_size)
 
 
 if __name__ == "__main__":
     game = initialize_game(RandomModel(), RandomModel())
-    winner = simulate_game(game)
-    print(f"Player {winner + 1} wins")
-    print(f"Scores: {game.players[0].score} - {game.players[1].score}")
+    history = simulate_game(game)
+    print(f"Player {history.winner + 1} wins")
+    print(f"Scores: {history.scores[0]} - {history.scores[1]}")

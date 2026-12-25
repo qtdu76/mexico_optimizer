@@ -15,3 +15,9 @@ left to do
 6. Build our first neural network.
 7. Implement online, batched self-play training.
 8. Evaluate against random players and previous model versions.
+
+
+
+add logging
+add a config via hydra. 
+work on a NN model, and training scripts. x
