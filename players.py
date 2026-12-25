@@ -1,31 +1,15 @@
 from dataclasses import dataclass
-from typing import Protocol
 
 from actions import Action
-from state import Card
-
-
-@dataclass
-class Observation:
-    hand: list[Card]
-    top_card: Card
-    deck_size: int
-    opponent_card_count: int
-
-
-class Model(Protocol):
-    def predict(
-        self,
-        observation: Observation,
-        possible_actions: list[Action],
-    ) -> Action:
-        ...
+from models import Model
+from state import Card, Observation
 
 
 @dataclass
 class Player:
     hand: list[Card]
     model: Model
+    score: int = 0
 
     def choose_action(
         self,
