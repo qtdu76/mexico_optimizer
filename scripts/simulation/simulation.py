@@ -1,3 +1,4 @@
+import logging
 from random import choice, shuffle
 
 from scripts.simulation.actions import apply_action, check_winner, compute_possible_actions
@@ -6,6 +7,8 @@ from scripts.simulation.history import Decision, GameHistory, RoundHistory, Roun
 from scripts.model.models import Model, RandomModel
 from scripts.simulation.players import Player
 from scripts.simulation.state import Card, GameState, create_deck
+
+logger = logging.getLogger(__name__)
 
 STARTING_HAND_SIZE = 7
 SCORE_LIMIT = 100
@@ -110,7 +113,8 @@ def simulate_game(state: GameState, record_history: bool = True) -> GameHistory:
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s | %(message)s")
     game = initialize_game(RandomModel(), RandomModel())
     history = simulate_game(game)
-    print(f"Player {history.winner + 1} wins")
-    print(f"Scores: {history.scores[0]} - {history.scores[1]}")
+    logger.info("Player %s wins", history.winner + 1)
+    logger.info("Scores: %s - %s", *history.scores)

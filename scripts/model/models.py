@@ -1,8 +1,8 @@
 from abc import ABC, abstractmethod
 from random import choice
 
-from scripts.actions import Action
-from scripts.state import Observation
+from scripts.simulation.actions import Action
+from scripts.simulation.state import Observation
 
 
 class Model(ABC):

@@ -1,8 +1,8 @@
 from dataclasses import dataclass
 
-from scripts.actions import Action
 from scripts.model.models import Model
-from scripts.state import Card, Observation
+from scripts.simulation.actions import Action
+from scripts.simulation.state import Card, Observation
 
 
 @dataclass
