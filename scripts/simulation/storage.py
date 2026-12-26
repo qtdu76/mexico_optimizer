@@ -3,7 +3,7 @@ from dataclasses import asdict, replace
 
 from supabase import create_client
 
-from history import GameHistory
+from scripts.simulation.history import GameHistory
 
 
 supabase = create_client(

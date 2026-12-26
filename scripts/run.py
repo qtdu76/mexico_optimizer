@@ -1,7 +1,7 @@
 from argparse import ArgumentParser
 
-from models import RandomModel
-from simulation import initialize_game, simulate_game
+from scripts.model.models import RandomModel
+from scripts.simulation import initialize_game, simulate_game
 
 
 if __name__ == "__main__":
@@ -16,7 +16,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     if args.save:
-        from storage import save_game
+        from scripts.storage import save_game
 
     model_1 = RandomModel()
     model_2 = RandomModel()

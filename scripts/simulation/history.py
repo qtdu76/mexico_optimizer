@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
-from actions import Action
-from state import Card, Observation
+from scripts.simulation.actions import Action
+from scripts.simulation.state import Card, Observation
 
 
 @dataclass

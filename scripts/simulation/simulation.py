@@ -1,11 +1,11 @@
 from random import choice, shuffle
 
-from actions import apply_action, check_winner, compute_possible_actions
-from actions import score_hand
-from history import Decision, GameHistory, RoundHistory, RoundResult
-from models import Model, RandomModel
-from players import Player
-from state import Card, GameState, create_deck
+from scripts.simulation.actions import apply_action, check_winner, compute_possible_actions
+from scripts.simulation.actions import score_hand
+from scripts.simulation.history import Decision, GameHistory, RoundHistory, RoundResult
+from scripts.model.models import Model, RandomModel
+from scripts.simulation.players import Player
+from scripts.simulation.state import Card, GameState, create_deck
 
 STARTING_HAND_SIZE = 7
 SCORE_LIMIT = 100

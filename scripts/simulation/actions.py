@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from random import shuffle
 
-from state import Card, GameState, SUITS
+from scripts.simulation.state import Card, GameState, SUITS
 
 
 @dataclass(frozen=True)
