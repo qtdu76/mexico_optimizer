@@ -11,7 +11,7 @@ class PlayCard:
 
 
 @dataclass(frozen=True)
-class DrawCard:
+class DrawCard:     
     amount: int = 1
 
 

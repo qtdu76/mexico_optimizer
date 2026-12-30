@@ -3,6 +3,8 @@ name = "mexico-optimizer"
 version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
+    "numpy>=2.6.0",
     "omegaconf>=2.4.0",
     "supabase>=2.34.3",
+    "torch>=2.16.0",
 ]

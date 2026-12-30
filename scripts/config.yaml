@@ -1,3 +1,21 @@
 games: 1
 record: false
 save: false
+
+training:
+  epochs: 10
+  rounds_per_epoch: 10
+  learning_rate: 0.001
+  device: auto
+  batch_size: 256
+
+evaluation:
+  every: 1
+  rounds: 10
+
+checkpoint:
+  storage: local
+  patience: 5
+
+play:
+  analysis: true
