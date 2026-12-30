@@ -108,8 +108,8 @@ def main() -> None:
         optimizer.load_state_dict(best["optimizer"])
         best_rate = best["win_rate"]
         # Older checkpoints were evaluated against RandomModel.
-        previous = best["config"]["evaluation"].get("opponent", "random")
-        if previous != opponent:
+        previous = best["config"]["evaluation"]
+        if previous.get("opponent", "random") != opponent or previous["rounds"] != rounds:
             baseline = evaluate(deepcopy(model).cpu().eval(), rounds, opponent)
             best_rate = baseline["win_rate"]
         start_epoch = best["epoch"] + 1
@@ -129,7 +129,8 @@ def main() -> None:
             metrics["decisions_per_second"],
         )
 
-        if epoch % config.evaluation.every == 0 or epoch == last_epoch:
+        elapsed = epoch - start_epoch + 1
+        if elapsed % config.evaluation.every == 0 or epoch == last_epoch:
             evaluation_model = deepcopy(model).cpu().eval()
             metrics.update(evaluate(evaluation_model, rounds, opponent))
             rate = metrics["win_rate"]
@@ -163,6 +164,16 @@ def main() -> None:
         if stale >= config.checkpoint.patience:
             logger.info("Early stopping after %s missed improvements", stale)
             break
+
+    best = checkpoint.load()
+    model.cpu().eval()
+    model.load_state_dict(best["model"])
+    final_rounds = config.evaluation.final_rounds
+    result = evaluate(model, final_rounds, opponent)
+    logger.info(
+        "Best epoch %s vs %s over %s rounds: %.2f%% wins",
+        best["epoch"], opponent, final_rounds, result["win_rate"] * 100,
+    )
 
 
 if __name__ == "__main__":

@@ -3,20 +3,21 @@ record: false
 save: false
 
 training:
-  epochs: 10
-  rounds_per_epoch: 10
+  epochs: 31250
+  rounds_per_epoch: 16
   learning_rate: 0.001
   device: auto
   batch_size: 256
 
 evaluation:
   opponent: simple  # simple or random
-  every: 1
-  rounds: 10
+  every: 1000
+  rounds: 2000
+  final_rounds: 20000
 
 checkpoint:
   storage: local
-  patience: 5
+  patience: 10
 
 play:
   analysis: true
