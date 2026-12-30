@@ -6,7 +6,7 @@ from torch import Tensor, nn
 from torch.distributions import Categorical
 
 from scripts.model.data import encode_action, encode_observation
-from scripts.simulation.actions import Action, DrawCard
+from scripts.simulation.actions import Action, DrawCard, PlayCard
 from scripts.simulation.state import Observation
 
 
@@ -27,6 +27,18 @@ class RandomModel(Model):
         possible_actions: list[Action],
     ) -> Action:
         return choice(possible_actions)
+
+
+class SimpleModel(Model):
+    """Play a random available card. Only draw when forced."""
+
+    def predict(
+        self,
+        observation: Observation,
+        possible_actions: list[Action],
+    ) -> Action:
+        plays = [action for action in possible_actions if isinstance(action, PlayCard)]
+        return choice(plays or possible_actions)
 
 
 class MLP(nn.Module, Model):

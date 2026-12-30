@@ -4,21 +4,24 @@ from pathlib import Path
 from omegaconf import OmegaConf
 
 from scripts.model.checkpoints import Checkpoint
-from scripts.model.models import MLP, RandomModel
+from scripts.model.models import MLP, Model, RandomModel, SimpleModel
 from scripts.simulation.simulation import initialize_game, simulate_round
 
 logger = logging.getLogger(__name__)
 
 
-def evaluate(model: MLP, rounds: int) -> dict:
-    opponent = RandomModel()
+OPPONENTS = {"random": RandomModel, "simple": SimpleModel}
+
+
+def evaluate(model: Model, rounds: int, opponent: str = "random") -> dict:
+    opponent_model = OPPONENTS[opponent]()
     wins = 0
     cards_left = 0
     points_conceded = 0
     decisions = 0
 
     for index in range(rounds):
-        state = initialize_game(model, opponent)
+        state = initialize_game(model, opponent_model)
         state.current_player = index % 2
         result = simulate_round(state)
         decisions += len(result.decisions)
@@ -48,8 +51,9 @@ def main() -> None:
     model = MLP()
     model.load_state_dict(checkpoint["model"])
     model.eval()
-    metrics = evaluate(model, config.evaluation.rounds)
-    logger.info("Checkpoint epoch %s vs RandomModel", checkpoint["epoch"])
+    opponent = config.evaluation.opponent
+    logger.info("Checkpoint epoch %s vs %s", checkpoint["epoch"], opponent)
+    metrics = evaluate(model, config.evaluation.rounds, opponent)
     for name, value in metrics.items():
         logger.info("%s: %s", name, value)
 

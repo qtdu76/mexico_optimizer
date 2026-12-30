@@ -86,6 +86,8 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     config = OmegaConf.load(Path(__file__).with_name("config.yaml"))
     training = config.training
+    opponent = config.evaluation.opponent
+    rounds = config.evaluation.rounds
     device = training.device
     if device == "auto":
         device = "cpu"
@@ -105,9 +107,16 @@ def main() -> None:
         model.load_state_dict(best["model"])
         optimizer.load_state_dict(best["optimizer"])
         best_rate = best["win_rate"]
+        # Older checkpoints were evaluated against RandomModel.
+        previous = best["config"]["evaluation"].get("opponent", "random")
+        if previous != opponent:
+            baseline = evaluate(deepcopy(model).cpu().eval(), rounds, opponent)
+            best_rate = baseline["win_rate"]
         start_epoch = best["epoch"] + 1
         optimizer.param_groups[0]["lr"] = training.learning_rate
-        logger.info("Resuming epoch %s (%.1f%%)", best["epoch"], best_rate * 100)
+        logger.info(
+            "Resuming epoch %s (%.1f%% vs %s)", best["epoch"], best_rate * 100, opponent
+        )
 
     stale = 0
     path = Path("metrics.csv")
@@ -122,9 +131,9 @@ def main() -> None:
 
         if epoch % config.evaluation.every == 0 or epoch == last_epoch:
             evaluation_model = deepcopy(model).cpu().eval()
-            metrics.update(evaluate(evaluation_model, config.evaluation.rounds))
+            metrics.update(evaluate(evaluation_model, rounds, opponent))
             rate = metrics["win_rate"]
-            logger.info("Win rate vs RandomModel: %.1f%%", rate * 100)
+            logger.info("Win rate vs %s: %.1f%%", opponent, rate * 100)
 
             if rate > best_rate:
                 checkpoint.save({

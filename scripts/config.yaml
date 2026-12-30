@@ -10,6 +10,7 @@ training:
   batch_size: 256
 
 evaluation:
+  opponent: simple  # simple or random
   every: 1
   rounds: 10
 
